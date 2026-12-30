@@ -23,5 +23,18 @@ locals {
     ratings      = { port = 8006 }
   }
 
+  application_instance_count = 2
+
+  application_instances = {
+    for pair in setproduct(keys(local.applications), range(local.application_instance_count)) :
+    "${pair[0]}-${pair[1] + 1}" => {
+      component = pair[0]
+      index     = pair[1]
+      port      = local.applications[pair[0]].port
+    }
+  }
+
+  default_subnet_ids = sort(data.aws_subnets.default.ids)
+
   components = merge(local.databases, local.applications)
 }

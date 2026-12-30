@@ -38,4 +38,3 @@ variable "ansible_user" {
   type        = string
 }
 
-
