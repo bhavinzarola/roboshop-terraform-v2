@@ -26,4 +26,11 @@ resource "aws_instance" "applications" {
     Name      = "${each.key}-${var.environment}"
     component = each.value.component
   })
+
+  lifecycle {
+    precondition {
+      condition     = length(local.default_subnet_ids) >= local.application_instance_count
+      error_message = "Need at least ${local.application_instance_count} default subnets in Availability Zones that offer ${var.instance_type}."
+    }
+  }
 }

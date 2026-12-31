@@ -34,7 +34,17 @@ locals {
     }
   }
 
-  default_subnet_ids = sort(data.aws_subnets.default.ids)
+  supported_default_subnets = {
+    for subnet in values(data.aws_subnet.default) :
+    subnet.availability_zone => subnet.id
+    if contains(data.aws_ec2_instance_type_offerings.selected.locations, subnet.availability_zone)
+  }
+
+  # Sort by AZ so replica 1 and replica 2 land in the first two supported zones.
+  default_subnet_ids = [
+    for az in sort(keys(local.supported_default_subnets)) :
+    local.supported_default_subnets[az]
+  ]
 
   components = merge(local.databases, local.applications)
 }
